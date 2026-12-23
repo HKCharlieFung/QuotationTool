@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>外貿 Quotation 產生器 v15 Disc Left Align</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-lg: 22px; --text-xl: 30px;
+      --color-bg: #f7f6f2; --color-surface: #ffffff; --color-surface-2: #fbfbf9; --color-surface-offset: #ece9e2; --color-divider: #dfddd7;
+      --color-text: #28251d; --color-text-muted: #6f6c64; --color-text-inverse: #f9f8f4; --color-primary: #01696f; --color-primary-hover: #0c4e54; --color-primary-highlight: #cedcd8;
+      --color-border-soft: rgba(40,37,29,.10); --color-border-mid: rgba(40,37,29,.12); --color-border-strong: rgba(40,37,29,.14);
+      --shadow-sm: 0 1px 2px rgba(27,24,18,.06); --shadow-md: 0 12px 32px rgba(27,24,18,.08);
+      --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 9999px;
+      --font-body: 'Satoshi', 'Inter', sans-serif; --page-width: 1280px; --print-content-width: 190mm; --print-content-height: 267mm;
+    }
+    [data-theme="dark"] {
+      --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-lg: 22px; --text-xl: 30px;
+      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d; --color-surface-offset: #24221f; --color-divider: #34322f;
+      --color-text: #ece7df; --color-text-muted: #b5ada1; --color-text-inverse: #171614; --color-primary: #59a8ad; --color-primary-hover: #78bcc0; --color-primary-highlight: rgba(89,168,173,.18);
+      --color-border-soft: rgba(236,231,223,.09); --color-border-mid: rgba(236,231,223,.12); --color-border-strong: rgba(236,231,223,.16);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.28); --shadow-md: 0 14px 36px rgba(0,0,0,.38);
+      --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 9999px;
+      --font-body: 'Satoshi', 'Inter', sans-serif; --page-width: 1280px; --print-content-width: 190mm; --print-content-height: 267mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: light dark; }
+    body { min-height: 100vh; font-family: var(--font-body); font-size: var(--text-base); line-height: 1.55; color: var(--color-text); background: linear-gradient(180deg, var(--color-bg), var(--color-surface-offset)); transition: background .2s ease, color .2s ease; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    .app-shell { width: min(calc(100% - 2rem), var(--page-width)); margin: 0 auto; padding: 24px 0 48px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { font-size: var(--text-xl); line-height: 1.1; }
+    .brand p { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .brand-mark { width: 40px; height: 40px; padding: 8px; border-radius: 12px; background: var(--color-primary-highlight); color: var(--color-primary); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .btn, .theme-toggle { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: .8rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--color-border-mid); background: var(--color-surface); box-shadow: var(--shadow-sm); transition: all .2s ease; }
+    .btn-primary { background: var(--color-primary); color: var(--color-text-inverse); border-color: transparent; }
+    .theme-toggle:hover, .btn:hover { border-color: var(--color-primary); }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .layout { display: grid; grid-template-columns: minmax(320px, 460px) 1fr; gap: 24px; align-items: start; }
+    .panel, .paper { background: color-mix(in srgb, var(--color-surface) 94%, transparent); border: 1px solid var(--color-border-soft); border-radius: var(--radius-xl); box-shadow: var(--shadow-md); overflow: hidden; transition: background .2s ease, border-color .2s ease; }
+    .panel { position: sticky; top: 16px; }
+    .panel-header, .paper-header { padding: 20px 20px 16px; border-bottom: 1px solid var(--color-divider); background: var(--color-surface-2); }
+    .panel-header h2, .paper-header h2 { font-size: var(--text-lg); margin-bottom: 8px; }
+    .panel-header p, .paper-header p, .hint { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .panel-body { padding: 20px; display: grid; gap: 20px; max-height: calc(100vh - 9rem); overflow: auto; }
+    .section-title { font-size: var(--text-sm); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 12px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .field-grid.single { grid-template-columns: 1fr; }
+    .field { display: grid; gap: 8px; }
+    .field label { font-size: var(--text-sm); font-weight: 500; }
+    .field input, .field textarea { min-height: 44px; width: 100%; padding: .8rem .9rem; border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-surface); }
+    .field textarea { min-height: 88px; resize: vertical; }
+    .items-wrap { display: grid; gap: 12px; }
+    .item-card { border: 1px solid var(--color-border-soft); border-radius: var(--radius-lg); background: var(--color-surface-2); padding: 16px; display: grid; gap: 12px; }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .chip { display: inline-flex; align-items: center; border-radius: var(--radius-full); padding: .3rem .7rem; font-size: 12px; background: var(--color-primary-highlight); color: var(--color-primary); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .remove-btn { min-height: 44px; padding: .6rem .85rem; border-radius: var(--radius-md); border: 1px solid var(--color-border-soft); }
+    .paper-body { padding: 24px; background: var(--color-surface-offset); overflow: auto; }
+    .quote-sheet { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; color: #202020; box-shadow: 0 18px 48px rgba(0,0,0,.08); padding: 15mm 10mm; display: grid; gap: 6mm; }
+    .quote-top { display: grid; grid-template-columns: 1fr .75fr; gap: 8mm; align-items: start; }
+    .logo-block { display: block; margin-bottom: 10px; }
+    .logo-icon { display: none; }
+    .company-name { font-size: 24px; font-weight: 700; letter-spacing: .02em; }
+    .mini-note, .meta-table td, .terms-list li, .bank-box p { font-size: 12px; line-height: 1.45; }
+    .block-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: #666; margin-bottom: 6px; }
+    .info-box, .quote-meta, .terms-box, .bank-box, .signature-box { border: 1px solid #d8d8d8; border-radius: 8px; }
+    .info-box, .terms-box, .bank-box, .signature-box { padding: 10px 12px; }
+    .info-box { min-height: 96px; }
+    .quote-meta { overflow: hidden; }
+    .meta-table td { border-bottom: 1px solid #e6e6e6; padding: 9px 10px; vertical-align: top; word-break: break-word; }
+    .meta-table tr:last-child td { border-bottom: none; }
+    .meta-table td:first-child { width: 42%; color: #666; background: #f6f8f8; font-weight: 600; }
+    .goods-table th, .goods-table td { border: 1px solid #dcdcdc; padding: 8px 7px; font-size: 12px; vertical-align: top; word-break: break-word; overflow-wrap: anywhere; }
+    .goods-table th:nth-child(1), .goods-table td:nth-child(1) { width: 3.5%; text-align: center; }
+    .goods-table th:nth-child(2), .goods-table td:nth-child(2) { width: 30%; }
+    .goods-table th:nth-child(3), .goods-table td:nth-child(3) { width: 8%; }
+    .goods-table th:nth-child(4), .goods-table td:nth-child(4) { width: 7%; }
+    .goods-table th:nth-child(5), .goods-table td:nth-child(5) { width: 12%; }
+    .goods-table th:nth-child(6), .goods-table td:nth-child(6) { width: 9%; text-align: right; }
+    .goods-table th:nth-child(7), .goods-table td:nth-child(7) { width: 12.5%; }
+    .goods-table th:nth-child(8), .goods-table td:nth-child(8) { width: 18%; }
+    .goods-table th { background: #edf4f4; text-align: left; font-weight: 700; }
+    .goods-table th .col-currency { display: block; margin-top: 2px; font-size: 10px; line-height: 1.15; color: #666; font-weight: 600; letter-spacing: 0.04em; }
+    .goods-table td.num { text-align: right; }
+    .summary-box { display: grid; grid-template-columns: 1.12fr .88fr; gap: 6mm; align-items: start; }
+    .summary-right { display: grid; justify-content: end; }
+    .summary-card { width: 100%; max-width: 80mm; }
+    .full-width-terms { width: 100%; }
+    .bottom-boxes { display: grid; grid-template-columns: 1.12fr .88fr; gap: 6mm; align-items: start; }
+    .terms-list { padding-left: 18px; display: grid; gap: 4px; }
+    .totals-table td { padding: 7px 10px; border-bottom: 1px solid #e6e6e6; font-size: 12px; }
+    .totals-table tr:last-child td { border-bottom: none; font-weight: 800; font-size: 14px; background: #edf4f4; }
+    .totals-table td:last-child { text-align: right; }
+    .signature-box { min-height: 182px; display: grid; align-content: space-between; }
+    .signature-stamp-area { min-height: 96px; }
+    .signature-line { border-top: 1px solid #9b9b9b; padding-top: 10px; width: 66%; margin-left: auto; text-align: center; font-size: 12px; }
+    .page-footer-preview { margin-top: 3mm; text-align: center; font-size: 11px; color: #777; }
+    .empty-row td { text-align: center; color: #7c7c7c; padding: 18px 8px; }
+    [data-theme="dark"] body { background: linear-gradient(180deg, #151412, #1d1b18); }
+    [data-theme="dark"] .paper-header, [data-theme="dark"] .panel-header { background: color-mix(in srgb, var(--color-surface-2) 92%, transparent); }
+    [data-theme="dark"] .page-footer-preview, [data-theme="dark"] .hint { color: var(--color-text-muted); }
+    @media (max-width: 1180px) { .layout { grid-template-columns: 1fr; } .panel { position: static; } .quote-sheet { width: 100%; min-width: 900px; } }
+    @media (max-width: 720px) { .topbar { flex-direction: column; align-items: stretch; } .toolbar > * { flex: 1 1 auto; } .field-grid, .quote-top, .summary-box, .bottom-boxes { grid-template-columns: 1fr; } .summary-card { max-width: none; } .panel-body, .paper-header, .paper-body, .panel-header { padding: 16px; } }
+    @page { size: A4 portrait; margin: 15mm 10mm; @bottom-center { content: 'Page ' counter(page) ' of ' counter(pages); font-family: 'Satoshi', 'Inter', sans-serif; font-size: 10px; color: #666; } }
+    @media print {
+      html, body { width: 210mm; background: #fff !important; }
+      body { margin: 0 !important; padding: 0 !important; }
+      .topbar, .panel, .paper-header { display: none !important; }
+      .app-shell, .layout, .paper, .paper-body { width: 210mm !important; max-width: 210mm !important; min-width: 210mm !important; margin: 0 !important; padding: 0 !important; display: block !important; box-shadow: none !important; border: none !important; background: #fff !important; overflow: visible !important; }
+      .quote-sheet { width: var(--print-content-width) !important; min-width: var(--print-content-width) !important; max-width: var(--print-content-width) !important; min-height: calc(var(--print-content-height) - 8mm) !important; margin: 0 auto !important; padding: 0 !important; box-shadow: none !important; gap: 6mm !important; }
+      .quote-top { grid-template-columns: 110mm 75mm !important; gap: 8mm !important; }
+      .summary-box { grid-template-columns: 102mm 80mm !important; gap: 6mm !important; }
+      .summary-right { display: block !important; }
+      .summary-card { max-width: 80mm !important; margin-left: auto !important; }
+      .full-width-terms { width: 100% !important; }
+      .bottom-boxes { grid-template-columns: 102mm 80mm !important; gap: 6mm !important; }
+      .goods-table, .meta-table, .totals-table { width: 100% !important; table-layout: fixed !important; }
+      .goods-table th:nth-child(1), .goods-table td:nth-child(1) { width: 3.5% !important; }
+      .goods-table th:nth-child(2), .goods-table td:nth-child(2) { width: 30% !important; }
+      .goods-table th:nth-child(3), .goods-table td:nth-child(3) { width: 8% !important; }
+      .goods-table th:nth-child(4), .goods-table td:nth-child(4) { width: 7% !important; }
+      .goods-table th:nth-child(5), .goods-table td:nth-child(5) { width: 12% !important; }
+      .goods-table th:nth-child(6), .goods-table td:nth-child(6) { width: 9% !important; text-align: left !important; }
+      .goods-table th:nth-child(7), .goods-table td:nth-child(7) { width: 12.5% !important; }
+      .goods-table th:nth-child(8), .goods-table td:nth-child(8) { width: 18% !important; }
+      .signature-box { min-height: 198px !important; }
+      .signature-stamp-area { min-height: 108px !important; }
+      .page-footer-preview { display: none !important; }
+      .info-box, .quote-meta, .terms-box, .bank-box, .signature-box, .goods-table tr, .meta-table tr, .totals-table tr { break-inside: avoid; page-break-inside: avoid; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 11h18c9.389 0 17 7.611 17 17v9H25C15.611 37 8 29.389 8 20V11Z" stroke="currentColor" stroke-width="3.2"/><path d="M17 19h18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M17 27h13" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></div>
+        <div><h1>外貿 Quotation 產生器</h1><p>v15：修正 Disc. 欄位改為靠左對齊。</p></div>
+      </div>
+      <div class="toolbar">
+        <button class="theme-toggle" type="button" data-theme-toggle>🌙</button>
+        <button class="btn" type="button" id="saveRecordBtn">保存記錄</button>
+        <button class="btn" type="button" id="loadRecordBtn">讀取記錄</button>
+        <button class="btn" type="button" id="fillSampleBtn">Sample</button>
+        <button class="btn" type="button" id="clearBtn">清空</button>
+        <button class="btn btn-primary" type="button" id="printBtn">Print / PDF</button>
+      </div>
+    </header>
+    <main class="layout">
+      <section class="panel">
+        <div class="panel-header"><h2>Disc. 對齊方式已修正</h2><p>保留你調整後的欄寬，同時將 Disc. header 及數值由靠右改為靠左對齊。[code_file:1]</p></div>
+        <div class="panel-body">
+          <section><div class="section-title">公司資料</div><div class="field-grid single"><div class="field"><label for="sellerCompany">公司名稱</label><input id="sellerCompany" data-bind="sellerCompany"></div><div class="field"><label for="sellerAddress">公司地址</label><textarea id="sellerAddress" data-bind="sellerAddress"></textarea></div><div class="field-grid"><div class="field"><label for="sellerContact">聯絡人</label><input id="sellerContact" data-bind="sellerContact"></div><div class="field"><label for="sellerTitle">職位</label><input id="sellerTitle" data-bind="sellerTitle"></div></div><div class="field-grid"><div class="field"><label for="sellerEmail">電郵</label><input id="sellerEmail" data-bind="sellerEmail"></div><div class="field"><label for="sellerPhone">電話</label><input id="sellerPhone" data-bind="sellerPhone"></div></div></div></section>
+          <section><div class="section-title">客戶資料</div><div class="field-grid single"><div class="field"><label for="buyerCompany">客戶公司</label><input id="buyerCompany" data-bind="buyerCompany"></div><div class="field"><label for="buyerAddress">客戶地址</label><textarea id="buyerAddress" data-bind="buyerAddress"></textarea></div><div class="field-grid"><div class="field"><label for="buyerContact">收件人 / Contact</label><input id="buyerContact" data-bind="buyerContact"></div><div class="field"><label for="buyerEmail">客戶電郵</label><input id="buyerEmail" data-bind="buyerEmail"></div></div></div></section>
+          <section><div class="section-title">主要報價資訊</div><div class="field-grid"><div class="field"><label for="quoteNo">Quotation No.</label><input id="quoteNo" data-bind="quoteNo"></div><div class="field"><label for="quoteDate">Date</label><input id="quoteDate" data-bind="quoteDate" type="date"></div><div class="field"><label for="currency">Currency</label><input id="currency" data-bind="currency"></div><div class="field"><label for="incoterm">Incoterm</label><input id="incoterm" data-bind="incoterm"></div></div></section>
+                   <section><div class="section-title">貨品項目</div><div class="items-wrap" id="itemsContainer"></div><div class="toolbar" style="justify-content:flex-start;"><button class="btn" type="button" id="addItemBtn">+ 加項目</button></div></section>
+          <section><div class="section-title">附加資料</div><div class="field-grid single"><div class="field"><label for="remarks">Remarks</label><textarea id="remarks" data-bind="remarks"></textarea></div><div class="field"><label for="bankInfo">Bank / Payment Info</label><textarea id="bankInfo" data-bind="bankInfo"></textarea></div><div class="field"><label for="terms">Terms & Conditions</label><textarea id="terms" data-bind="terms"></textarea></div><div class="field"><label for="signName">簽署人名稱</label><input id="signName" data-bind="signName"></div></div></section>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="paper-header"><h2>報價單預覽</h2><p>內容排版保持不變，今次只修正 Disc. 欄位對齊方式。[code_file:1]</p></div>
+        <div class="paper-body">
+          <article class="quote-sheet" id="quoteSheet">
+            <section class="quote-top">
+              <div>
+                <div class="logo-block">
+  <div>
+    <div class="company-name" id="outSellerCompany">ABC Trading Limited</div>
+    <div class="mini-note" id="outSellerAddress">Company address</div>
+    <div class="mini-note"><span id="outSellerContact">Contact Name</span> · <span id="outSellerTitle">Sales Manager</span></div>
+    <div class="mini-note"><span id="outSellerEmail">sales@example.com</span> · <span id="outSellerPhone">+852 1234 5678</span></div>
+  </div>
+</div>
+                <div class="info-box"><div class="block-title">Bill To</div><div class="mini-note" id="outBuyerCompany">XYZ Imports LLC</div><div class="mini-note" id="outBuyerAddress">Buyer address</div><div class="mini-note" id="outBuyerContact">John Smith</div><div class="mini-note" id="outBuyerEmail">buyer@example.com</div></div>
+              </div>
+              <div>
+                <div class="quote-meta"><table class="meta-table"><tr><td>Quotation No.</td><td id="outQuoteNo">QT-2026-001</td></tr><tr><td>Date</td><td id="outQuoteDate">2026-06-11</td></tr><tr><td>Incoterm</td><td id="outIncoterm">FOB Shenzhen</td></tr></table></div>
+                <div style="margin-top: 8px; font-size: 11px; color:#666; text-align:right;">Currency: <span id="outCurrencyInline">USD</span></div>
+              </div>
+            </section>
+            <section><div class="block-title">Quoted Items</div><table class="goods-table"><thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Unit</th><th>Unit Price<br><span class="col-currency" id="outCurrencyUnitPrice">USD</span></th><th>Disc.<br><span class="col-currency" id="outCurrencyDiscount">%</span></th><th>Amount<br><span class="col-currency" id="outCurrencyAmount">USD</span></th><th>Remark</th></tr></thead><tbody id="itemsTableBody"></tbody></table></section>
+            <section class="summary-box"><div></div><div class="summary-right"><div class="terms-box summary-card"><div class="block-title">Commercial Summary</div><table class="totals-table"><tr><td>Sub-total</td><td id="outSubtotal">USD 0.00</td></tr><tr><td>Total Discount</td><td id="outDiscount">USD 0.00</td></tr><tr><td>Grand Total</td><td id="outGrandTotal">USD 0.00</td></tr></table><p class="mini-note" style="margin-top: 10px;" id="outShippingTerm">Shipment: Sea freight not included</p></div></div></section>
+            <section class="terms-box full-width-terms"><div class="block-title">Terms & Conditions</div><ol class="terms-list" id="termsList"></ol></section>
+            <section class="bottom-boxes"><div><div class="bank-box"><div class="block-title">Remarks / Bank Info</div><p style="white-space: pre-line;" id="outRemarks">No additional remarks.</p><p style="margin-top: 8px; white-space: pre-line;" id="outBankInfo">Bank information</p></div></div><div><div class="signature-box"><div><div class="block-title">For and on behalf of</div><div class="mini-note" id="outSellerCompany2">ABC Trading Limited</div></div><div class="signature-stamp-area"></div><div class="signature-line"><div id="outSignName">Charlie Fung</div><div style="color:#666;">Authorized Signature / </div><div style="color:#666;">Company Chop</div></div></div></div></section>
+            <div class="page-footer-preview">Page 1 of 1</div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const blankItem = () => ({ description:'', qty:0, unit:'pcs', unitPrice:0, discount:0, remark:'' });
+    const state = {
+      sellerCompany:'ABC Trading Limited', sellerAddress:'Room 1201, 12/F, Example Building, Kowloon, Hong Kong', sellerContact:'Charlie Fung', sellerTitle:'Sales Manager', sellerEmail:'sales@example.com', sellerPhone:'+852 1234 5678',
+      buyerCompany:'XYZ Imports LLC', buyerAddress:'2500 Example Avenue, Los Angeles, CA, USA', buyerContact:'John Smith', buyerEmail:'buyer@example.com',
+      quoteNo:'QT-2026-001', quoteDate:new Date().toISOString().slice(0,10), currency:'USD', validity:'30 days', incoterm:'FOB Shenzhen', paymentTerm:'50% deposit, 50% before shipment', leadTime:'25-30 days after deposit confirmation', origin:'China', shippingTerm:'Sea freight and insurance are not included unless specified.', hsCode:'842139',
+      remarks:'Packing: standard export carton. Testing report available upon request.', bankInfo:'Beneficiary: ABC Trading Limited\nBank: Example Bank (Hong Kong)\nA/C No.: 123-456-789\nSWIFT: EXBKHKHH',
+      terms:'Validity: 30 days.\nPayment term: 50% deposit, 50% before shipment.\nLead time: 25-30 days after deposit confirmation.\nCountry of origin: China.\nHS code: 842139.\nAny local taxes or import duty at destination are for buyer account.', signName:'Charlie Fung',
+      items:[{ description:'Portable air purifier model AP-200', qty:500, unit:'pcs', unitPrice:32.5, discount:0, remark:'Neutral gift box packing' }, { description:'Spare filter set for AP-200', qty:500, unit:'set', unitPrice:6.8, discount:5, remark:'Packed separately' }, blankItem(), blankItem(), blankItem(), blankItem(), blankItem(), blankItem()]
+    };
+    const money = (value) => Number(value || 0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+    const text = (value, fallback='-') => value && String(value).trim() ? String(value).trim() : fallback;
+    function syncInputs(){ document.querySelectorAll('[data-bind]').forEach((el)=>{ const key=el.dataset.bind; if(el.value!==state[key]) el.value=state[key] ?? ''; }); }
+    function createItemCard(item,index){ const wrap=document.createElement('div'); wrap.className='item-card'; wrap.innerHTML=`<div class="item-top"><span class="chip">Item ${index+1}</span><button type="button" class="remove-btn" data-remove-index="${index}">刪除</button></div><div class="field-grid single"><div class="field"><label>貨品描述</label><textarea data-item-field="description" data-index="${index}">${item.description ?? ''}</textarea></div></div><div class="field-grid"><div class="field"><label>數量</label><input type="number" min="0" step="any" data-item-field="qty" data-index="${index}" value="${item.qty ?? 0}"></div><div class="field"><label>單位</label><input data-item-field="unit" data-index="${index}" value="${item.unit ?? ''}"></div><div class="field"><label>單價</label><input type="number" min="0" step="any" data-item-field="unitPrice" data-index="${index}" value="${item.unitPrice ?? 0}"></div><div class="field"><label>折扣 %</label><input type="number" min="0" step="any" data-item-field="discount" data-index="${index}" value="${item.discount ?? 0}"></div></div><div class="field-grid single"><div class="field"><label>備註</label><input data-item-field="remark" data-index="${index}" value="${item.remark ?? ''}"></div></div>`; return wrap; }
+    function renderItemsEditor(){ const container=document.getElementById('itemsContainer'); container.innerHTML=''; state.items.forEach((item,index)=>container.appendChild(createItemCard(item,index))); container.querySelectorAll('[data-item-field]').forEach((el)=>{ el.addEventListener('input',(e)=>{ const idx=Number(e.target.dataset.index); const field=e.target.dataset.itemField; const raw=e.target.value; state.items[idx][field]=['qty','unitPrice','discount'].includes(field)?Number(raw||0):raw; renderPreview(); }); }); container.querySelectorAll('[data-remove-index]').forEach((btn)=>{ btn.addEventListener('click',()=>{ if(state.items.length===1) return; state.items.splice(Number(btn.dataset.removeIndex),1); renderAll(); }); }); }
+    function renderPreview(){ const map={ outSellerCompany:state.sellerCompany, outSellerCompany2:state.sellerCompany, outSellerAddress:state.sellerAddress, outSellerContact:state.sellerContact, outSellerTitle:state.sellerTitle, outSellerEmail:state.sellerEmail, outSellerPhone:state.sellerPhone, outBuyerCompany:state.buyerCompany, outBuyerAddress:state.buyerAddress, outBuyerContact:state.buyerContact, outBuyerEmail:state.buyerEmail, outQuoteNo:state.quoteNo, outQuoteDate:state.quoteDate, outIncoterm:state.incoterm, outCurrencyInline:state.currency, outCurrencyUnitPrice: state.currency,  // 加呢行
+      outCurrencyAmount: state.currency,     // 加呢行
+outRemarks:state.remarks || 'No additional remarks.', outBankInfo:state.bankInfo || '-', outShippingTerm:`Shipment: ${text(state.shippingTerm,'-')}`, outSignName:state.signName || '-' }; Object.entries(map).forEach(([id,value])=>{ const node=document.getElementById(id); if(node) node.textContent=text(value); });
+      const tbody=document.getElementById('itemsTableBody'); tbody.innerHTML=''; let subtotal=0; let totalDiscount=0; const minRows=8; const printableItems=state.items.length?[...state.items]:[]; while(printableItems.length<minRows) printableItems.push({ description:'', qty:0, unit:'', unitPrice:0, discount:0, remark:'' }); printableItems.forEach((item,index)=>{ const qty=Number(item.qty||0); const unitPrice=Number(item.unitPrice||0); const rawDiscount=item.discount; const discount=(rawDiscount === '' || rawDiscount === null || rawDiscount === undefined || Number.isNaN(Number(rawDiscount))) ? 0 : Number(rawDiscount); const lineBase=qty*unitPrice; const lineDiscount=lineBase*(discount/100); const lineTotal=lineBase-lineDiscount; subtotal+=lineBase; totalDiscount+=lineDiscount; const tr=document.createElement('tr'); const isBlank=!item.description && !qty && !item.remark && !item.unitPrice; tr.innerHTML=`<td>${index+1}</td><td>${isBlank?'':text(item.description)}</td><td class="num">${isBlank?'':qty.toLocaleString()}</td><td>${isBlank?'':text(item.unit)}</td><td class="num">${isBlank?'':money(unitPrice)}</td><td class="num">${isBlank?'':discount.toFixed(2)+'%'}</td><td class="num">${isBlank?'':money(lineTotal)}</td><td>${isBlank?'':text(item.remark,'')}</td>`; tbody.appendChild(tr); });
+      document.getElementById('outSubtotal').textContent=money(subtotal); document.getElementById('outDiscount').textContent=money(totalDiscount); document.getElementById('outGrandTotal').textContent=money(subtotal-totalDiscount);
+      const termsList=document.getElementById('termsList'); termsList.innerHTML=''; const terms=(state.terms||'').split(/\n+/).map(v=>v.trim()).filter(Boolean); if(terms.length){ terms.forEach(term=>{ const li=document.createElement('li'); li.textContent=term; termsList.appendChild(li); }); } else { const li=document.createElement('li'); li.textContent='No special term stated.'; termsList.appendChild(li); }
+    }
+    function renderAll(){ syncInputs(); renderItemsEditor(); renderPreview(); }
+    function exportRecord(){ const payload={ savedAt:new Date().toISOString(), app:'export-quotation-tool', version:'1.15-disc-left-align', data:JSON.parse(JSON.stringify(state)) }; const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}); const a=document.createElement('a'); const safeNo=(state.quoteNo||'quotation-record').replace(/[^a-z0-9_-]+/gi,'-'); a.href=URL.createObjectURL(blob); a.download=`${safeNo}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+    function importRecord(file){ const reader=new FileReader(); reader.onload=(event)=>{ try{ const parsed=JSON.parse(event.target.result); const source=parsed.data || parsed; const merged={ ...state, ...source }; if(!Array.isArray(merged.items)||!merged.items.length) merged.items=Array.from({length:8},()=>blankItem()); Object.keys(state).forEach((key)=>delete state[key]); Object.assign(state, merged); renderAll(); alert('記錄已讀取，可以修改後再出新 quotation。'); } catch(error){ alert('讀取失敗，請確認係有效 JSON record file。'); } }; reader.readAsText(file); }
+    document.querySelectorAll('[data-bind]').forEach((el)=>{ el.addEventListener('input',(e)=>{ state[e.target.dataset.bind]=e.target.value; renderPreview(); }); });
+    document.getElementById('addItemBtn').addEventListener('click',()=>{ state.items.push(blankItem()); renderAll(); });
+    document.getElementById('printBtn').addEventListener('click',()=>window.print()); document.getElementById('saveRecordBtn').addEventListener('click',exportRecord); document.getElementById('loadRecordBtn').addEventListener('click',()=>{ const input=document.createElement('input'); input.type='file'; input.accept='.json,application/json'; input.addEventListener('change',(e)=>{ const file=e.target.files && e.target.files[0]; if(file) importRecord(file); }); input.click(); });
+    document.getElementById('clearBtn').addEventListener('click',()=>{ Object.keys(state).forEach((key)=>{ if(Array.isArray(state[key])) return; state[key]=''; }); state.quoteDate=new Date().toISOString().slice(0,10); state.currency='USD'; state.items=Array.from({length:8},()=>blankItem()); renderAll(); });
+    document.getElementById('fillSampleBtn').addEventListener('click',()=>{ Object.assign(state,{ sellerCompany:'B-MOLA Trading Limited', sellerAddress:'Unit 902, 9/F, Enterprise Square, Kowloon Bay, Hong Kong', sellerContact:'Charlie Fungi', sellerTitle:'Export Sales Manager', sellerEmail:'export@bmola.example', sellerPhone:'+852 2800 1122', buyerCompany:'Green Source Distribution Inc.', buyerAddress:'88 Harbor Trade Road, Manila, Philippines', buyerContact:'Maria Santos', buyerEmail:'procurement@greensource.example', quoteNo:'BM-QT-260611', quoteDate:new Date().toISOString().slice(0,10), currency:'USD', validity:'45 days', incoterm:'FOB Hong Kong', paymentTerm:'30% deposit, 70% before shipment', leadTime:'4-5 weeks after artwork approval', origin:'Hong Kong / China', shippingTerm:'Ocean freight excluded. Final shipping schedule subject to vessel booking.', hsCode:'842139', remarks:'Private label packaging available. Manual and carton marking can be customized.', bankInfo:'Beneficiary: B-MOLA Trading Limited\nBank: HSBC Hong Kong\nAccount No.: 123-456789-001\nSWIFT: HSBCHKHHHKH', terms:'Validity: 45 days.\nPayment term: 30% deposit, 70% before shipment.\nLead time: 4-5 weeks after artwork approval.\nOrigin: Hong Kong / China.\nHS code: 842139.\nQuotation is based on FOB Hong Kong basis.\nAny certification cost not listed above will be charged separately.', signName:'Charlie Fungi', items:[{ description:'NCCO Air Purifier Model BM-300 with standard filter set', qty:300, unit:'pcs', unitPrice:118, discount:3, remark:'English retail box' }, { description:'Replacement filter cartridge for BM-300', qty:600, unit:'pcs', unitPrice:18.5, discount:0, remark:'Bulk export carton' }, blankItem(), blankItem(), blankItem(), blankItem(), blankItem(), blankItem()] }); renderAll(); });
+    const themeBtn=document.querySelector('[data-theme-toggle]'); let currentTheme='light'; function applyTheme(theme){ currentTheme=theme; document.documentElement.setAttribute('data-theme',theme); themeBtn.textContent=theme==='dark'?'☀️':'🌙'; themeBtn.setAttribute('aria-label', theme==='dark'?'切換到淺色模式':'切換到深色模式'); } themeBtn.addEventListener('click',()=>applyTheme(currentTheme==='dark'?'light':'dark')); applyTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); renderAll();
+  </script>
+</body>
+</html>
